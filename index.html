@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Untukmu 💌</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff758c;
+            --secondary: #ff7eb3;
+            --bg: #2d3436;
+            --text: #2d3436;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #2d3436, #000000);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* --- LAYAR AWAL (AMPLOP) --- */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+            z-index: 20;
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background: #ff758c;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .envelope::before { /* Segitiga atas (tutup amplop) */
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #ff5e78; /* Warna tutup lebih gelap */
+            transform-origin: top;
+            transition: transform 0.5s;
+            z-index: 5;
+        }
+
+        .envelope::after { /* Isi amplop (kertas putih ngintip) */
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            right: 20px;
+            bottom: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .heart-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: #d63031;
+            z-index: 10;
+            transition: transform 0.3s;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* --- KARTU UTAMA (SURAT) --- */
+        .card {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 117, 140, 0.6);
+            transform: scale(0); /* Awalnya kecil/hilang */
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            color: var(--text);
+        }
+
+        .card.open {
+            transform: scale(1);
+        }
+
+        .photo-frame {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 5px solid #ff758c;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #d63031;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            min-height: 80px;
+        }
+
+        .music-control {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        /* --- EFEK ANIMASI --- */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Background Particles */
+        .bg-hearts {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 117, 140, 0.3);
+            animation: fly 10s linear infinite;
+            bottom: -50px;
+        }
+        @keyframes fly {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="musik.mp3" type="audio/mpeg">
+        Browser kamu tidak support audio.
+    </audio>
+
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <div class="envelope-wrapper" id="envelope" onclick="openSurat()">
+        <div class="envelope">
+            <div class="heart-seal">❤️</div>
+        </div>
+        <div class="click-hint">Klik amplopnya...</div>
+    </div>
+
+    <div class="card" id="card">
+        <div class="photo-frame">
+            <img id="couple-photo" src="https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Kita">
+        </div>
+        <h1>Happy Valentine!</h1>
+        <p id="message"></p>
+        <div class="music-control">🎵 Playing our song...</div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI PESAN ---
+        const panggilan = "Cantik"; 
+        const isiPesan = `Hai ${panggilan}, terima kasih sudah hadir di hidupku. Maaf kalau aku nggak bisa kasih dunia, tapi aku janji akan selalu berusaha bikin kamu bahagia di duniaku. Happy Valentine's Day, sayang! ❤️`;
+        // -------------------------
+
+        function openSurat() {
+            // 1. Mainkan Musik
+            const audio = document.getElementById('bg-music');
+            audio.play().catch(error => {
+                console.log("Autoplay dicegah browser, user harus interaksi dulu.");
+            });
+
+            // 2. Animasi Amplop Hilang
+            document.getElementById('envelope').style.transform = "scale(0)";
+            setTimeout(() => {
+                document.getElementById('envelope').style.display = 'none';
+                
+                // 3. Tampilkan Kartu
+                const card = document.getElementById('card');
+                card.classList.add('open');
+                
+                // 4. Mulai Ngetik
+                typeWriter(isiPesan, 'message');
+                
+            }, 500);
+
+            // 5. Generate Background Hearts
+            createHearts(20);
+        }
+
+        function typeWriter(text, elementId, speed = 60) {
+            let i = 0;
+            const element = document.getElementById(elementId);
+            element.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // Fungsi membuat hati melayang di background
+        function createHearts(num) {
+            const container = document.getElementById('bg-hearts');
+            for (let i = 0; i < num; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('bg-heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                heart.style.animationDuration = Math.random() * 5 + 5 + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(heart);
+            }
+        }
+    </script>
+</body>
+</html>
