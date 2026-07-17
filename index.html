@@ -3,86 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surat Untukmu 💌</title>
+    <title>Surat Cinta Interaktif 💌</title>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #ff758c;
-            --secondary: #ff7eb3;
-            --bg: #2d3436;
+            --secondary: #ff5e78;
             --text: #2d3436;
+        }
+
+        body[data-theme="purple"] {
+            --primary: #a29bfe;
+            --secondary: #6c5ce7;
+        }
+
+        body[data-theme="blue"] {
+            --primary: #74b9ff;
+            --secondary: #0984e3;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background: linear-gradient(135deg, #2d3436, #000000);
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             font-family: 'Poppins', sans-serif;
-            overflow: hidden;
             color: white;
+            padding: 20px;
         }
 
-        /* --- LAYAR AWAL (AMPLOP) --- */
+        /* --- LAYAR 1: FORM KOMPOSISI --- */
+        .composer {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .composer h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .composer p.subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 20px;
+        }
+
+        .field { text-align: left; margin-bottom: 14px; }
+
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 6px;
+        }
+
+        .field input, .field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+
+        .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,0.4); }
+        .field input:focus, .field textarea:focus { outline: 2px solid var(--primary); }
+
+        .theme-swatches { display: flex; gap: 10px; margin-bottom: 18px; }
+
+        .swatch {
+            width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; border: 2px solid transparent;
+        }
+        .swatch.pink { background: #ff758c; }
+        .swatch.purple { background: #a29bfe; }
+        .swatch.blue { background: #74b9ff; }
+        .swatch.active { border-color: white; transform: scale(1.15); }
+
+        button {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        button:active { transform: scale(0.96); }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .share-box {
+            display: none;
+            margin-top: 16px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .share-box.visible { display: block; }
+        .share-box input {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: none;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+        }
+
+        /* --- LAYAR 2: AMPLOP --- */
         .envelope-wrapper {
             position: relative;
             cursor: pointer;
             animation: float 3s ease-in-out infinite;
             z-index: 20;
+            display: none;
         }
+        .envelope-wrapper.visible { display: block; }
 
         .envelope {
             width: 300px;
             height: 200px;
-            background: #ff758c;
+            background: var(--primary);
             position: relative;
             border-radius: 0 0 10px 10px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.5);
         }
 
-        .envelope::before { /* Segitiga atas (tutup amplop) */
+        .envelope::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 0;
-            height: 0;
+            top: 0; left: 0; width: 0; height: 0;
             border-left: 150px solid transparent;
             border-right: 150px solid transparent;
-            border-top: 100px solid #ff5e78; /* Warna tutup lebih gelap */
+            border-top: 100px solid var(--secondary);
             transform-origin: top;
             transition: transform 0.5s;
             z-index: 5;
         }
 
-        .envelope::after { /* Isi amplop (kertas putih ngintip) */
+        .envelope::after {
             content: '';
             position: absolute;
-            top: 10px;
-            left: 20px;
-            right: 20px;
-            bottom: 0;
+            top: 10px; left: 20px; right: 20px; bottom: 0;
             background: white;
             z-index: 1;
         }
 
         .heart-seal {
             position: absolute;
-            top: 50%;
-            left: 50%;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             font-size: 3rem;
-            color: #d63031;
             z-index: 10;
-            transition: transform 0.3s;
         }
 
         .click-hint {
             position: absolute;
-            bottom: -50px;
+            bottom: -40px;
             width: 100%;
             text-align: center;
             color: rgba(255,255,255,0.8);
@@ -90,85 +191,88 @@
             animation: pulse 1.5s infinite;
         }
 
-        /* --- KARTU UTAMA (SURAT) --- */
+        /* --- LAYAR 3: KARTU --- */
         .card {
             position: absolute;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.97);
             width: 90%;
             max-width: 400px;
             padding: 30px;
             border-radius: 20px;
             text-align: center;
-            box-shadow: 0 0 50px rgba(255, 117, 140, 0.6);
-            transform: scale(0); /* Awalnya kecil/hilang */
+            box-shadow: 0 0 50px rgba(255, 117, 140, 0.5);
+            transform: scale(0);
             transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             z-index: 10;
             color: var(--text);
         }
-
-        .card.open {
-            transform: scale(1);
-        }
+        .card.open { transform: scale(1); }
 
         .photo-frame {
-            width: 150px;
-            height: 150px;
-            margin: 0 auto 20px;
+            width: 130px; height: 130px;
+            margin: 0 auto 16px;
             border-radius: 50%;
             overflow: hidden;
-            border: 5px solid #ff758c;
+            border: 5px solid var(--primary);
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            position: relative;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            background: #ffe9ec;
         }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
 
-        .photo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        h1 {
+        .card h1 {
             font-family: 'Dancing Script', cursive;
-            color: #d63031;
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+            color: var(--secondary);
+            font-size: 2.3rem;
+            margin-bottom: 8px;
         }
 
-        p {
+        .card p#message {
             font-size: 1rem;
             line-height: 1.6;
-            margin-bottom: 20px;
-            min-height: 80px;
+            margin-bottom: 16px;
+            min-height: 60px;
         }
 
-        .music-control {
+        .card-actions { display: flex; gap: 10px; justify-content: center; }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--primary) !important;
+            color: var(--secondary);
             font-size: 0.8rem;
-            color: #888;
-            margin-top: 10px;
+            padding: 8px 16px;
         }
 
-        /* --- EFEK ANIMASI --- */
+        .music-toggle {
+            position: fixed;
+            top: 16px; right: 16px;
+            z-index: 30;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            width: 42px; height: 42px;
+            font-size: 1.1rem;
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .music-toggle.visible { display: flex; }
+
         @keyframes float {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-20px); }
         }
+        @keyframes pulse { 0% { opacity: 0.5; } 100% { opacity: 1; } }
 
-        @keyframes pulse {
-            0% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
-
-        /* Background Particles */
         .bg-hearts {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 1;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; pointer-events: none; z-index: 1;
         }
         .bg-heart {
             position: absolute;
-            color: rgba(255, 117, 140, 0.3);
             animation: fly 10s linear infinite;
             bottom: -50px;
         }
@@ -182,11 +286,44 @@
 
     <audio id="bg-music" loop>
         <source src="musik.mp3" type="audio/mpeg">
-        Browser kamu tidak support audio.
     </audio>
 
     <div class="bg-hearts" id="bg-hearts"></div>
+    <button class="music-toggle" id="music-toggle" onclick="toggleMusic()">🔈</button>
 
+    <!-- LAYAR 1: Compose -->
+    <div class="composer" id="composer">
+        <h1>Surat Cinta Interaktif</h1>
+        <p class="subtitle">Buat suratmu sendiri, lalu bagikan link-nya ke orang spesial.</p>
+
+        <div class="field">
+            <label for="input-name">Untuk siapa?</label>
+            <input id="input-name" type="text" placeholder="mis. Sayang" maxlength="30">
+        </div>
+
+        <div class="field">
+            <label for="input-message">Pesannya apa?</label>
+            <textarea id="input-message" rows="4" maxlength="300" placeholder="Tulis pesanmu di sini...">Terima kasih sudah selalu ada. Semoga harimu secerah senyummu.</textarea>
+        </div>
+
+        <div class="field">
+            <label>Warna tema</label>
+            <div class="theme-swatches">
+                <div class="swatch pink active" data-theme="pink" onclick="selectTheme('pink', this)"></div>
+                <div class="swatch purple" data-theme="purple" onclick="selectTheme('purple', this)"></div>
+                <div class="swatch blue" data-theme="blue" onclick="selectTheme('blue', this)"></div>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="generateLetter()">✨ Buat Surat & Ambil Link</button>
+
+        <div class="share-box" id="share-box">
+            <input id="share-link" type="text" readonly>
+            <button class="btn-primary" style="width:100%; font-size:0.8rem;" onclick="copyLink()">📋 Salin Link</button>
+        </div>
+    </div>
+
+    <!-- LAYAR 2: Amplop -->
     <div class="envelope-wrapper" id="envelope" onclick="openSurat()">
         <div class="envelope">
             <div class="heart-seal">❤️</div>
@@ -194,50 +331,77 @@
         <div class="click-hint">Klik amplopnya...</div>
     </div>
 
+    <!-- LAYAR 3: Kartu -->
     <div class="card" id="card">
-        <div class="photo-frame">
-            <img id="couple-photo" src="https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Kita">
-        </div>
-        <h1>Happy Valentine!</h1>
+        <div class="photo-frame" id="photo-frame">💌</div>
+        <h1 id="greeting">Untukmu</h1>
         <p id="message"></p>
-        <div class="music-control">🎵 Playing our song...</div>
+        <div class="card-actions">
+            <button class="btn-secondary" onclick="location.href = location.pathname">✏️ Buat Surat Baru</button>
+        </div>
     </div>
 
     <script>
-        // --- KONFIGURASI PESAN ---
-        const panggilan = "Cantik"; 
-        const isiPesan = `Hai ${panggilan}, terima kasih sudah hadir di hidupku. Maaf kalau aku nggak bisa kasih dunia, tapi aku janji akan selalu berusaha bikin kamu bahagia di duniaku. Happy Valentine's Day, sayang! ❤️`;
-        // -------------------------
+        let currentTheme = 'pink';
+
+        function selectTheme(theme, el) {
+            currentTheme = theme;
+            document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function generateLetter() {
+            const name = document.getElementById('input-name').value.trim() || 'Sayang';
+            const message = document.getElementById('input-message').value.trim() ||
+                'Terima kasih sudah selalu ada.';
+
+            const payload = { n: name, m: message, t: currentTheme };
+            const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+            const link = `${location.origin}${location.pathname}?s=${encoded}`;
+
+            document.getElementById('share-link').value = link;
+            document.getElementById('share-box').classList.add('visible');
+        }
+
+        function copyLink() {
+            const input = document.getElementById('share-link');
+            input.select();
+            navigator.clipboard.writeText(input.value).catch(() => document.execCommand('copy'));
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const btn = document.getElementById('music-toggle');
+            if (audio.paused) {
+                audio.play().catch(() => {});
+                btn.textContent = '🔊';
+            } else {
+                audio.pause();
+                btn.textContent = '🔈';
+            }
+        }
 
         function openSurat() {
-            // 1. Mainkan Musik
             const audio = document.getElementById('bg-music');
-            audio.play().catch(error => {
-                console.log("Autoplay dicegah browser, user harus interaksi dulu.");
-            });
+            audio.play().then(() => {
+                document.getElementById('music-toggle').textContent = '🔊';
+            }).catch(() => {});
 
-            // 2. Animasi Amplop Hilang
-            document.getElementById('envelope').style.transform = "scale(0)";
+            document.getElementById('envelope').style.transform = 'scale(0)';
             setTimeout(() => {
-                document.getElementById('envelope').style.display = 'none';
-                
-                // 3. Tampilkan Kartu
+                document.getElementById('envelope').classList.remove('visible');
                 const card = document.getElementById('card');
                 card.classList.add('open');
-                
-                // 4. Mulai Ngetik
-                typeWriter(isiPesan, 'message');
-                
+                typeWriter(window.__letterMessage, 'message');
             }, 500);
 
-            // 5. Generate Background Hearts
             createHearts(20);
         }
 
-        function typeWriter(text, elementId, speed = 60) {
+        function typeWriter(text, elementId, speed = 45) {
             let i = 0;
             const element = document.getElementById(elementId);
-            element.innerHTML = "";
+            element.innerHTML = '';
             function type() {
                 if (i < text.length) {
                     element.innerHTML += text.charAt(i);
@@ -248,20 +412,46 @@
             type();
         }
 
-        // Fungsi membuat hati melayang di background
         function createHearts(num) {
             const container = document.getElementById('bg-hearts');
+            const colors = { pink: 'rgba(255,117,140,0.35)', purple: 'rgba(162,155,254,0.35)', blue: 'rgba(116,185,255,0.35)' };
             for (let i = 0; i < num; i++) {
                 const heart = document.createElement('div');
                 heart.classList.add('bg-heart');
                 heart.innerHTML = '❤️';
+                heart.style.color = colors[currentTheme] || colors.pink;
                 heart.style.left = Math.random() * 100 + 'vw';
-                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
-                heart.style.animationDuration = Math.random() * 5 + 5 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
                 heart.style.animationDelay = Math.random() * 5 + 's';
                 container.appendChild(heart);
             }
         }
+
+        // --- Cek apakah ini link surat yang sudah dibuat (mode "penerima") ---
+        (function init() {
+            const params = new URLSearchParams(location.search);
+            const s = params.get('s');
+            if (s) {
+                try {
+                    const payload = JSON.parse(decodeURIComponent(atob(s)));
+                    currentTheme = payload.t || 'pink';
+                    document.body.setAttribute('data-theme', currentTheme);
+                    document.getElementById('greeting').textContent = `Untuk ${payload.n}`;
+                    window.__letterMessage = payload.m;
+
+                    document.getElementById('composer').style.display = 'none';
+                    document.getElementById('envelope').classList.add('visible');
+                    document.getElementById('music-toggle').classList.add('visible');
+                    createHearts(8);
+                    return;
+                } catch (e) {
+                    // link rusak/invalid, fallback ke composer
+                }
+            }
+            // Mode "pengirim": tampilkan form
+            document.getElementById('composer').style.display = 'block';
+        })();
     </script>
 </body>
 </html>
